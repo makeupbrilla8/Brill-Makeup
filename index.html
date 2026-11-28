@@ -78,7 +78,21 @@
           <label>Stock<input id="p-stock" type="number" min="0" step="1" value="1" required></label>
           <label>URL de imagen<input id="p-image" type="url" placeholder="https://..."></label>
           <button class="primary-button" type="submit">Guardar producto</button>
-        </form>
+        </form> <button id="forgot-password" type="button" class="secondary-button">Olvidé mi contraseña</button>
+
+<form id="reset-password-form" hidden>
+
+  <label>Nueva contraseña
+
+    <input id="new-admin-password" type="password" required minlength="6" autocomplete="new-password">
+
+  </label>
+
+  <button class="primary-button" type="submit">Guardar nueva contraseña</button>
+
+  <p id="reset-password-message" class="form-message" role="status"></p>
+
+</fo
         <button id="logout" class="secondary-button">Cerrar sesión</button>
       </div>
       <p id="admin-message" class="form-message" role="status"></p>

@@ -45,7 +45,7 @@ function showConfigNotice(){
 async function loadProducts(){
   if(!db){showConfigNotice();return;}
   $("products").innerHTML='<p class="muted">Cargando productos...</p>';
-  const {data,error}=await db.from("Productos").select("*").order("id",{ascending:false});
+  const {data,error}=await db.from("Productos").select("*").("id",{ascending:false});
   if(error){$("products").innerHTML='<p class="muted">No pudimos cargar los productos. Revisaremos la conexión.</p>';console.error(error);return;}
   products=(data||[]).filter(p=>Number(p.stock ?? 1)>0);
   renderFilters();renderProducts();
@@ -87,12 +87,46 @@ $("checkout").onclick=()=>{
 };
 $("admin-open").onclick=()=>{$("admin-modal").classList.add("open");$("admin-message").textContent="";};
 $("admin-close").onclick=()=>$("admin-modal").classList.remove("open");
-$("login-form").onsubmit=async e=>{
+$("login-form").onsu cv bmit=async e=>{
   e.preventDefault();if(!db){$("admin-message").textContent="Primero debemos configurar la conexión con Supabase.";return;}
   const {error}=await db.auth.signInWithPassword({email:$("admin-email").value,password:$("admin-password").value});
   $("admin-message").textContent=error?"No se pudo iniciar sesión. Revisá el email y la contraseña.":"¡Sesión iniciada!";
   if(!error){$("admin-area").hidden=false;$("login-form").hidden=true;}
 };
+
+$("forgot-password").onclick=async()=>{
+  if(!db)return;
+  const email=$("admin-email").value.trim();
+  if(!email){
+    $("admin-message").textContent="Primero ingresá tu email.";
+    return;
+  }
+  $("admin-message").textContent="Enviando enlace de recuperación...";
+  const {error}=await db.auth.resetPasswordForEmail(email,{
+    redirectTo:"https://makeupbrilla8.github.io/Brill-Makeup/"
+  });
+  $("admin-message").textContent=error
+    ?"No se pudo enviar el enlace. Revisá el email e intentá más tarde."
+    :"Te enviamos un enlace a tu correo para cambiar la contraseña.";
+};
+
+db.auth.onAuthStateChange((event)=>{
+  if(event==="PASSWORD_RECOVERY"){
+    $("login-form").hidden=true;
+    $("reset-password-form").hidden=false;
+    $("reset-password-message").textContent="Ingresá tu nueva contraseña.";
+  }
+});
+
+$("reset-password-form").onsubmit=async e=>{
+  e.preventDefault();
+  const password=$("new-admin-password").value;
+  const {error}=await db.auth.updateUser({password});
+  $("reset-password-message").textContent=error
+    ?"No se pudo cambiar la contraseña. Intentá nuevamente."
+    :"¡Contraseña actualizada! Ya podés ingresar con tu nueva contraseña.";
+
+
 $("product-form").onsubmit=async e=>{
   e.preventDefault();if(!db)return;
   const {data:{user}}=await db.auth.getUser();if(!user){$("admin-message").textContent="Iniciá sesión nuevamente.";return;}
