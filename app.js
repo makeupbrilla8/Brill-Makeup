@@ -1,12 +1,12 @@
 // CONFIGURACIÓN: completaremos estos datos juntas antes de publicar.
-const SUPABASE_URL = "https://peeezaodvzosqzjqfrhv.supabase.co/rest/v1/PROYECTO";
+const SUPABASE_URL = "https://peeezaodvzosqzjqfrhv.supabase.co";
+
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_bFQwFY1xHnFnU_hVa01vCA_xg_G2So7";
 const WHATSAPP_NUMBER = "5493743564397";
 let db = null;
 if (window.supabase && SUPABASE_URL.startsWith("https://") && SUPABASE_PUBLISHABLE_KEY.startsWith("sb_publishable_")) {
   db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 }
-
 const money = n => new Intl.NumberFormat("es-AR",{style:"currency",currency:"ARS",maximumFractionDigits:0}).format(Number(n)||0);
 const $ = id => document.getElementById(id);
 let products = [], cart = [], activeCategory = "Todos";
@@ -45,7 +45,7 @@ function showConfigNotice(){
 async function loadProducts(){
   if(!db){showConfigNotice();return;}
   $("products").innerHTML='<p class="muted">Cargando productos...</p>';
-  const {data,error}=await db.from("Productos").select("*").("id",{ascending:false});
+const {data,error}=await db.from("Productos").select("*").order("id",{ascending:false});
   if(error){$("products").innerHTML='<p class="muted">No pudimos cargar los productos. Revisaremos la conexión.</p>';console.error(error);return;}
   products=(data||[]).filter(p=>Number(p.stock ?? 1)>0);
   renderFilters();renderProducts();
@@ -53,7 +53,7 @@ async function loadProducts(){
 function renderFilters(){
   const cats=["Todos",...new Set(products.map(p=>p.categoria).filter(Boolean))];
   $("category-filters").innerHTML=cats.map(c=>`<button class="filter ${c===activeCategory?'active':''}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join("");
-  document.querySelectorAll(".filter").forEach(b=>b.addEvmentListener("click",()=>{activeCategory=b.dataset.cat;renderFilters();renderProducts();}));
+  document.querySelectorAll(".filter").forEach(b=>b.addEventListener("click",()=>{activeCategory=b.dataset.cat;renderFilters();renderProducts();}));
 }
 function renderProducts(){
   const q=$("search").value.trim().toLowerCase();
@@ -87,7 +87,7 @@ $("checkout").onclick=()=>{
 };
 $("admin-open").onclick=()=>{$("admin-modal").classList.add("open");$("admin-message").textContent="";};
 $("admin-close").onclick=()=>$("admin-modal").classList.remove("open");
-$("login-form").onsu cv bmit=async e=>{
+$("login-form").onsubmit=async e=>{
   e.preventDefault();if(!db){$("admin-message").textContent="Primero debemos configurar la conexión con Supabase.";return;}
   const {error}=await db.auth.signInWithPassword({email:$("admin-email").value,password:$("admin-password").value});
   $("admin-message").textContent=error?"No se pudo iniciar sesión. Revisá el email y la contraseña.":"¡Sesión iniciada!";
@@ -125,7 +125,7 @@ $("reset-password-form").onsubmit=async e=>{
   $("reset-password-message").textContent=error
     ?"No se pudo cambiar la contraseña. Intentá nuevamente."
     :"¡Contraseña actualizada! Ya podés ingresar con tu nueva contraseña.";
-
+};
 
 $("product-form").onsubmit=async e=>{
   e.preventDefault();if(!db)return;
